@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: init-demo
+  labels:
+    app: init-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: init-demo
+  template:
+    metadata:
+      labels:
+        app: init-demo
+    spec:
+      initContainers:
+        - name: init-setup
+          image: debian:latest
+          command: ["/bin/bash", "-c", "echo Init done - Welcome to Acme Corp > /shared/message"]
+          volumeMounts:
+            - name: shared-volume
+              mountPath: /shared
+      containers:
+        - name: app-main
+          image: debian:latest
+          command: ["/bin/bash", "-c", "while true; do cat /shared/message; sleep 5; done"]
+          volumeMounts:
+            - name: shared-volume
+              mountPath: /shared
+      volumes:
+        - name: shared-volume
+          emptyDir: {}
